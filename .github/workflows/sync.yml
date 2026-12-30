@@ -15,9 +15,11 @@ jobs:
       - name: uv installeren
         uses: astral-sh/setup-uv@v5
 
-      - name: Sync uitvoeren naar Intervals.icu
+      - name: Configuratie aanmaken en syncen
         env:
-          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
-          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          ICS_URL: ${{ secrets.RUNNA_INTERVALS_ICS_URL }}
+          ATHLETE_ID: ${{ secrets.RUNNA_INTERVALS_ATHLETE_ID || secrets.INTERVALS_ATHLETE_ID }}
+          API_KEY: ${{ secrets.RUNNA_INTERVALS_API_KEY || secrets.INTERVALS_API_KEY }}
         run: |
-          uv run runna-intervals sync --km --ics-url "${{ secrets.RUNNA_INTERVALS_ICS_URL }}"
+          printf "%s\n%s\n%s\n" "$ICS_URL" "$ATHLETE_ID" "$API_KEY" | uv run runna-intervals config
+          uv run runna-intervals sync --km
