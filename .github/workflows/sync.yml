@@ -2,9 +2,7 @@ name: Sync Runna to Intervals.icu
 
 on:
   schedule:
-    # Draait elke dag om 03:00 uur 's nachts (UTC)
     - cron: '0 3 * * *'
-  # Hiermee kun je hem ook altijd handmatig starten via een knop
   workflow_dispatch:
 
 jobs:
@@ -19,7 +17,7 @@ jobs:
 
       - name: Sync uitvoeren naar Intervals.icu
         env:
-          RUNNA_INTERVALS_ICS_URL: ${{ secrets.RUNNA_INTERVALS_ICS_URL }}
-          RUNNA_INTERVALS_ATHLETE_ID: ${{ secrets.RUNNA_INTERVALS_ATHLETE_ID }}
-          RUNNA_INTERVALS_API_KEY: ${{ secrets.RUNNA_INTERVALS_API_KEY }}
-        run: uv run runna-intervals sync --km
+          INTERVALS_ATHLETE_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+        run: |
+          uv run runna-intervals sync --km --ics-url "${{ secrets.RUNNA_INTERVALS_ICS_URL }}"
