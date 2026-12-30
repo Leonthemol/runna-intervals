@@ -1,0 +1,25 @@
+name: Sync Runna to Intervals.icu
+
+on:
+  schedule:
+    # Draait elke dag om 03:00 uur 's nachts (UTC)
+    - cron: '0 3 * * *'
+  # Hiermee kun je hem ook altijd handmatig starten via een knop
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: uv installeren
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync uitvoeren naar Intervals.icu
+        env:
+          RUNNA_INTERVALS_ICS_URL: ${{ secrets.RUNNA_INTERVALS_ICS_URL }}
+          RUNNA_INTERVALS_ATHLETE_ID: ${{ secrets.RUNNA_INTERVALS_ATHLETE_ID }}
+          RUNNA_INTERVALS_API_KEY: ${{ secrets.RUNNA_INTERVALS_API_KEY }}
+        run: uv run runna-intervals sync --km
