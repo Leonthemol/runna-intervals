@@ -95,11 +95,12 @@ def _fmt_rest(seconds: int) -> str:
 # "{N.N}mi|km at {M:SS}/mi|km"  with optional "(note)" and optional ", {N}s walking rest"
 # groups: (1) distance value, (2) distance unit, (3) pace M:SS, (4) pace unit, (5) rest secs
 _PACED_RE = re.compile(
-    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km|m)\s+at\s+(\d+:\d+)/(mi|km)"
+    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km|m)(?:\s+.+?)?\s+at\s+(\d+:\d+)/(mi|km)"
     r"(?:\s*\([^)]*\))?"
-    r"(?:,\s*(\d+)s\s+walking\s+rest)?$",
+    r"(?:,\s*(\d+)s\s+(?:walking\s+)?rest)?$",
     re.IGNORECASE,
 )
+
 
 _EASY_RE = re.compile(
     r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km|m)"
