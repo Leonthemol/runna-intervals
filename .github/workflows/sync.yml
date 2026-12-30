@@ -17,9 +17,9 @@ jobs:
 
       - name: Configuratie aanmaken en syncen
         env:
-          ICS_URL: ${{ secrets.RUNNA_INTERVALS_ICS_URL }}
-          ATHLETE_ID: ${{ secrets.RUNNA_INTERVALS_ATHLETE_ID || secrets.INTERVALS_ATHLETE_ID }}
           API_KEY: ${{ secrets.RUNNA_INTERVALS_API_KEY || secrets.INTERVALS_API_KEY }}
+          ATHLETE_ID: ${{ secrets.RUNNA_INTERVALS_ATHLETE_ID || secrets.INTERVALS_ATHLETE_ID }}
+          ICS_URL: ${{ secrets.RUNNA_INTERVALS_ICS_URL }}
         run: |
-          printf "%s\n%s\n%s\n" "$ICS_URL" "$ATHLETE_ID" "$API_KEY" | uv run runna-intervals config
+          printf "%s\n%s\n%s\n520\n" "$API_KEY" "$ATHLETE_ID" "$ICS_URL" | uv run runna-intervals config
           uv run runna-intervals sync --km
