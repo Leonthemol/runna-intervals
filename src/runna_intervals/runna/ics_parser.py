@@ -42,12 +42,11 @@ def _fmt_km(km: float) -> str:
     """Format a km distance as a compact string for Intervals.icu descriptions."""
     if 0 < km < 1:
         meters = int(round(km * 1000))
-        return f"{meters}m"
+        return f"{meters}mtr"
     rounded = round(km, 1)
     if rounded == int(rounded):
         return f"{int(rounded)}km"
     return f"{rounded}km"
-
 
 
 def _fmt_mi(mi: float) -> str:
