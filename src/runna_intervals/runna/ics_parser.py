@@ -40,10 +40,14 @@ def _mi_to_km(miles: float) -> float:
 
 def _fmt_km(km: float) -> str:
     """Format a km distance as a compact string for Intervals.icu descriptions."""
+    if 0 < km < 1:
+        meters = int(round(km * 1000))
+        return f"{meters}m"
     rounded = round(km, 1)
     if rounded == int(rounded):
         return f"{int(rounded)}km"
     return f"{rounded}km"
+
 
 
 def _fmt_mi(mi: float) -> str:
@@ -92,16 +96,14 @@ def _fmt_rest(seconds: int) -> str:
 # "{N.N}mi|km at {M:SS}/mi|km"  with optional "(note)" and optional ", {N}s walking rest"
 # groups: (1) distance value, (2) distance unit, (3) pace M:SS, (4) pace unit, (5) rest secs
 _PACED_RE = re.compile(
-    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km)\s+at\s+(\d+:\d+)/(mi|km)"
+    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km|m)\s+at\s+(\d+:\d+)/(mi|km)"
     r"(?:\s*\([^)]*\))?"
     r"(?:,\s*(\d+)s\s+walking\s+rest)?$",
     re.IGNORECASE,
 )
 
-# "{N.N}mi|km ... conversational pace ..." with optional ", {N}s walking rest"
-# groups: (1) distance value, (2) distance unit, (3) rest secs
 _EASY_RE = re.compile(
-    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km)"
+    r"^(?:•\s*)?(\d+(?:\.\d+)?)\s*(mi|km|m)"
     r".+?conversational\s+pace"
     r"[^,]*"
     r"(?:,\s*(\d+)s\s+walking\s+rest)?",
@@ -122,7 +124,7 @@ _REPS_OF_RE = re.compile(r"^(\d+)\s+reps\s+of:$", re.IGNORECASE)
 _REPEAT_NX_RE = re.compile(r"^Repeat the following (\d+)x:$", re.IGNORECASE)
 
 # Header line: "Easy Run • 6mi • 50m - 55m" or "Easy Run • 10km • 50m - 55m"
-_HEADER_RE = re.compile(r"^[A-Za-z\s]+•\s*[\d.]+(mi|km)\s*•", re.IGNORECASE)
+_HEADER_RE = re.compile(r"^[A-Za-z\s]+•\s*[\d.]+(mi|km|m)\s*•", re.IGNORECASE)
 
 # App deep-link footer
 _APP_LINK_RE = re.compile(r"^📲")
@@ -187,12 +189,16 @@ def _parse_step_data(line: str) -> list[_Step]:
     if m:
         val = float(m.group(1))
         dist_unit = m.group(2).lower()
-        if dist_unit == "km":
+        if dist_unit == "m":
+            km = val / 1000.0
+            mi = km / _MI_TO_KM
+        elif dist_unit == "km":
             km = val
             mi = km / _MI_TO_KM
         else:
             mi = val
             km = _mi_to_km(mi)
+
         lower = line.lower()
         if ("warm" in lower and "up" in lower) or "warmup" in lower:
             label = "Warm Up"
@@ -235,12 +241,16 @@ def _parse_step_data(line: str) -> list[_Step]:
         dist_unit = m.group(2).lower()
         pace_str = m.group(3)
         pace_unit = m.group(4).lower()
-        if dist_unit == "km":
+        if dist_unit == "m":
+            km = val / 1000.0
+            mi = km / _MI_TO_KM
+        elif dist_unit == "km":
             km = val
             mi = km / _MI_TO_KM
         else:
             mi = val
             km = _mi_to_km(mi)
+
         p_mins, p_secs = (int(x) for x in pace_str.split(":"))
         if pace_unit == "km":
             pace_sec_km = p_mins * 60 + p_secs
@@ -470,6 +480,7 @@ def _sections_to_description(
 
         for item in section.items:
             if isinstance(item, _Block):
+                result.append("")
                 result.append(f"{item.reps}x")
                 for step in item.steps:
                     line = _step_to_desc_line(step, use_miles, fallback_sec)
